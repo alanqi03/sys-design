@@ -110,6 +110,13 @@ project:
         - file: streaming/stream-processing-architectures.md
         - file: streaming/kafka.md
         - file: streaming/flink.md
+    - file: deep-dives.md
+      children:
+        - file: deep-dives/postgres-python.md
+          children:
+            - file: deep-dives/postgres-transactions-locking.md
+            - file: deep-dives/postgres-features.md
+            - file: deep-dives/postgres-patterns.md
     - file: case-studies.md
 
 site:

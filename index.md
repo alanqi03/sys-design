@@ -36,6 +36,9 @@ building blocks to AI agents: the orchestrator that runs the agent loop, the
 tool layer that executes its actions, and the platform that runs it in
 production.
 
+The [Deep Dives](./deep-dives.md) section shows how to use specific
+technologies from code, starting with PostgreSQL in Python.
+
 The [Case Studies](./case-studies.md) section collects short,
 application-specific design notes that show how these choices work together.
 
