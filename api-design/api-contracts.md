@@ -1,19 +1,23 @@
 ---
-title: Practical API Contracts
+title: Practical API Concepts
 description: REST API design choices for pagination, filtering, sorting, versioning, safe retries, and concurrent edits.
 ---
 
-# Practical API Contracts
+# Practical API Concepts
 
 An orders API needs clear rules for listing orders, changing the API, and saving
 orders safely when requests are repeated or people edit at the same time.
 
 ## Pagination
 
+| Style | Pros | Cons |
+| --- | --- | --- |
+| Page and limit | Simple to implement. Users can jump straight to page 5. | Later pages can get slow. Inserts or deletes can make items repeat or get skipped. |
+| Cursor | A bookmark based on the last item keeps its place when new items appear above it. A matching index can keep later pages fast. | Users usually load pages in sequence, so jumping straight to page 5 is harder. |
+
 With **page and limit**, you ask for a page number and a page size.
 `GET /v1/orders?page=3&limit=20` skips the first 40 orders and returns up to 20.
-Use it when users need to jump to a page. Deep pages can get slow, and a new
-order at the top can push an order you already saw onto the next page.
+Use it for small admin lists with numbered pages.
 
 **Cursor pagination** works like a bookmark. Start with `GET /v1/orders?limit=2`.
 The response includes a `next_cursor` if there's more to read.

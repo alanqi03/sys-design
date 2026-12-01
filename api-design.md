@@ -45,7 +45,7 @@ may do. Being logged in as rider 42 doesn't let you cancel rider 77's ride.
   to remember who's logged in.
 - [HTTP Status Codes](./api-design/status-codes.md): the codes worth knowing,
   and which ones are safe to retry.
-- [Practical API Contracts](./api-design/api-contracts.md) covers pagination,
+- [Practical API Concepts](./api-design/api-contracts.md) covers pagination,
   filtering, versioning, safe retries, and concurrent edits.
 
 ```{tip}
