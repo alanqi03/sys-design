@@ -1,6 +1,6 @@
 ---
 title: Patterns
-description: Reusable system-design patterns for large blobs, multi-step workflows, and real-time updates.
+description: Reusable system-design patterns for large files, multi-step workflows, and real-time updates.
 ---
 
 # Patterns
@@ -11,7 +11,7 @@ choose a pattern only when its added moving parts earn their place.
 
 | Pattern | Use it when | Central idea |
 | --- | --- | --- |
-| [S3: Handling Large Blobs](./s3-large-blobs.md) | Clients upload or download images, video, documents, backups, or other large files | Let the service authorize access, then transfer bytes directly between the client and object storage |
+| [S3 and CDN: Handling Large Files](./s3-large-blobs.md) | Clients upload or download images, video, documents, backups, or other large files | Upload directly to S3 and use a CDN to serve frequently requested files near users |
 | [Multi-step Processes](./multi-step-processes.md) | One business operation spans several steps, services, retries, timers, or compensating actions | Persist progress so the workflow survives crashes and can safely retry or unwind work |
 | [Real Time Updates](./connection-protocols.md) | Users or services need fresh events without repeatedly fetching the full state | Separate event distribution from the client connection, then choose polling, webhooks, SSE, WebSockets, or WebRTC |
 

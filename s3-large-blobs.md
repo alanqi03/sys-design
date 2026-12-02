@@ -1,18 +1,25 @@
 ---
-title: "S3: Handling Large Blobs"
-description: A plain-language guide to presigned URLs, direct S3 uploads and downloads, multipart uploads, and byte-range downloads.
+title: "S3 and CDN: Handling Large Files"
+description: A plain-language guide to storing file variants in S3, serving them through a CDN, and transferring large files with presigned URLs, multipart uploads, and byte ranges.
 ---
 
-# S3: Handling Large Blobs
+# S3 and CDN: Handling Large Files
 
-A **blob** is a large file: an image, video, PDF, or backup. Store the bytes in
-object storage like Amazon S3, and keep the searchable details (owner, status,
-S3 key, size) in your database.
+Store large files such as images, videos, PDFs, and backups in object storage
+like Amazon S3. Keep searchable details such as the owner, status, S3 key, and
+size in your database.
 
 **Running example:** a video app where users upload 2 GB videos.
 
-Don't stream that 2 GB through your app server. Your server should decide **who
-may upload or download what**; S3 should move and store the bytes.
+The same video can have several versions. A worker can make a smaller 480p MP4
+for slower connections, a sharper 1080p MP4 for larger screens, and a WebM copy
+for browsers that support that format. Store each version as a separate S3
+object, such as `videos/123/480p.mp4`. The player requests the version that fits
+its device and connection, and the CDN can cache each URL separately.
+[How CloudFront identifies cached files](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html).
+
+Your app server decides **who may upload or download what**. Clients upload
+straight to S3 and download from S3 or the CDN.
 
 | Need | Approach |
 | --- | --- |
@@ -96,8 +103,22 @@ scan for malware and check the real file type before moving from `UPLOADED` to
 
 1. The client asks your server for video 123.
 2. Your server checks the user may watch it.
-3. Your server returns a presigned `GET` URL, or a redirect to one.
-4. The client downloads straight from S3, or through CloudFront as a CDN.
+3. For a direct download, your server returns a presigned S3 `GET` URL. If the
+   video is served through CloudFront, it returns a CloudFront URL instead.
+   For private videos, CloudFront can check a signed URL or cookie.
+   [CloudFront private content](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html).
+
+## Serving files through a CDN
+
+A **content delivery network (CDN)** like Amazon CloudFront keeps temporary
+copies of files on servers near users. S3 keeps the files long term and acts as
+the **origin**, where the CDN gets its copies.
+
+When a viewer asks for `480p.mp4`, CloudFront checks its cache. If it has a copy
+nearby, it can send it right away. If CloudFront has no cached copy, it fetches
+the file from S3 and can save it for the next viewer. This helps popular videos
+start faster and saves S3 from serving the same file over and over.
+[How CloudFront delivers content](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html).
 
 ## Multipart upload
 
