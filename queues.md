@@ -10,18 +10,46 @@ process that work at a controlled rate.
 
 ```{mermaid}
 flowchart LR
-  producer[Producer] --> queue[[Queue]]
-  queue --> worker1[Worker 1]
-  queue --> worker2[Worker 2]
-  queue --> worker3[Worker 3]
-  worker1 --> result[(Result)]
-  worker2 --> result
-  worker3 --> result
+  producer[Producer] --> urgent[[High-priority queue]]
+  producer --> standard[[Standard queue]]
+  urgent --> worker1[High-priority worker]
+  standard --> worker2[Standard worker 1]
+  standard --> worker3[Standard worker 2]
+  redis[("Redis Cache<br/>Shared token bucket")]
+  worker1 -.->|Draw token| redis
+  worker2 -.->|Draw token| redis
+  worker3 -.->|Draw token| redis
+  worker1 --> provider[Notification provider]
+  worker2 --> provider
+  worker3 --> provider
 ```
 
 One task is normally handled by one worker. Delivery may happen more than once,
 so the queue supplies acknowledgement and retry mechanics while the worker must
 make repeated processing safe.
+
+## Sharing a provider limit across worker pools
+
+Separate queues and worker pools are common when the same job serves different
+workloads. A critical notification should go out promptly, while a campaign
+can send thousands of notifications in the background. Both pools call the
+same provider and share its request limit.
+
+Every worker takes one token from Redis before each provider call. For a
+provider that allows **1,000 requests per one-second window**, refill the
+shared token bucket at the start of each window with two separate allocations:
+
+1. **High priority** gets 100 reserved tokens for critical notifications.
+2. **Standard** gets the remaining 900 tokens for campaign sends. It cannot
+   use the reserved 100, even if the high-priority queue is empty and the
+   campaign queue is backed up.
+
+Redis checks and deducts each token in one atomic operation, so two workers
+cannot spend the same token. When a tier runs out, its workers defer those
+jobs until they can take a token. This example resets the budget at fixed
+one-second boundaries. If the provider measures a rolling second, match that
+policy to avoid bursts at the boundary.
+[Redis rate-limiting patterns](https://redis.io/learn/howtos/ratelimiting/).
 
 ## In this section
 
