@@ -49,6 +49,8 @@ project:
     - file: index.md
     - file: quick-reference.md
     - file: cheatsheet.md
+      children:
+        - file: cheatsheet/examples.md
     - file: basics.md
       children:
         - file: basics/networking.md
