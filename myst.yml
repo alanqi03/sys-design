@@ -105,6 +105,7 @@ project:
     - file: queues.md
       children:
         - file: queues/queue-fundamentals.md
+        - file: queues/worker-pool.md
         - file: queues/sqs.md
         - file: queues/rabbitmq.md
     - file: streaming.md

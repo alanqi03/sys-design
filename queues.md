@@ -56,6 +56,8 @@ policy to avoid bursts at the boundary.
 - [Queue Fundamentals](./queues/queue-fundamentals.md) covers worker lifecycle,
   acknowledgements, visibility timeouts, retries, dead-letter queues,
   idempotency, ordering, and scaling.
+- [Worker Pool](./queues/worker-pool.md) covers serverless containers and how
+  to scale workers independently of the API.
 - [Amazon SQS](./queues/sqs.md) explains a managed pull-based queue with
   Standard and FIFO modes.
 - [RabbitMQ](./queues/rabbitmq.md) explains exchanges, bindings, queues,
