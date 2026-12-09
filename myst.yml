@@ -50,6 +50,7 @@ project:
     - file: quick-reference.md
     - file: cheatsheet.md
       children:
+        - file: cheatsheet/cheatsheet-deep-dives.md
         - file: cheatsheet/examples.md
     - file: basics.md
       children:
