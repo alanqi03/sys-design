@@ -7,6 +7,11 @@ description: System design interview deep dives on recovering from service failu
 
 ## What happens if a service goes down?
 
+The table goes from least to most complex. For simple workflows, the first
+three strategies are usually enough. For complex workflows with three or more
+steps that need to resume after a failure, use the fourth strategy with a
+durable workflow engine such as Temporal. [Multi-step Processes](../multi-step-processes.md).
+
 | Strategy | How it helps |
 | --- | --- |
 | **Database transactions** | Put related database writes in one transaction. If the service crashes before commit, the database rolls them back. If it crashes after commit, the changes survive. |
