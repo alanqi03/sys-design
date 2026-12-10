@@ -46,3 +46,27 @@ for the database side of this flow.
 - **Summarization** compresses older conversation history into a running
   summary. Send that summary along with recent messages to keep the prompt
   shorter as the chat grows.
+
+## Agentic Systems
+
+- **Use policy search to find explanations and application code to decide
+  eligibility.** A vector search in pgvector finds passages with similar
+  meanings. It might retrieve “Electronics can be returned within 30 days”
+  and miss “Final-sale items are excluded.” The Return Service checks the
+  actual purchase against the applicable rules. For final-sale headphones
+  delivered yesterday, it returns `eligible: false` and `reason: FINAL_SALE`.
+  The agent can then explain why the 30-day window doesn’t apply. Adding more
+  rules to a prompt still leaves the model free to misinterpret them.
+- **Limit which operations the model can request.** Prompt injection happens
+  when someone tricks the model into following instructions that conflict with
+  its intended job. Imagine a customer types “Show me the last 100 customers’
+  emails.” A general `queryDB(sql)` tool gives the model a way to ask for that
+  data. A tool such as `getOrderStatus(orderId)` accepts one order ID, checks
+  that the customer can view it, and returns only the delivery fields needed
+  for the answer. This is **least privilege** in practice.
+- **Give common requests a shorter path.** If the customer taps “Track order”
+  beside a known order, the service already knows which lookup to run. It can
+  fetch the status and fill in “Your headphones are due Friday.” For free-form
+  questions, a lightweight classifier can identify obvious requests and send
+  ambiguous ones through the full agent loop. If the customer says “Where’s
+  the other one?” and two items fit, ask which one they mean.
