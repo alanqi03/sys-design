@@ -1,6 +1,6 @@
 ---
 title: Deep Dives
-description: System design interview deep dives on recovering from service failures.
+description: System design interview deep dives on recovering from service failures and handling queue overload.
 ---
 
 # Deep Dives
@@ -38,3 +38,17 @@ Say the request creates order `123` and needs to charge the customer.
 For a single service calling one API, the outbox table can serve as the durable
 work queue. A separate broker is useful when other services need to consume the
 message independently.
+
+## What happens if traffic grows excessively, and queue gets overwhelmed?
+
+A queue can absorb a **temporary burst**. If producers keep adding work faster
+than consumers can finish it, the backlog will keep growing. **Backpressure
+means passing that constraint upstream** so producers slow down, defer work,
+or reject new requests before the queue exceeds what the system can process
+on time.
+
+| Strategy | How it works |
+| --- | --- |
+| **Add workers when it helps** | If your workers are the bottleneck, add more so they can process more orders at once. If the payment provider is already at its limit, extra workers won’t help. |
+| **Reject new requests (cap queue depth)** | When the queue reaches its limit, reject new requests before accepting them. Return `503 Service Unavailable` with a `Retry-After` header so clients know how long to wait before trying again. |
+| **Give urgent work its own lane** | Give checkout its own queue and worker capacity so a backlog of lower-priority work, like report generation, can’t delay payments. |
