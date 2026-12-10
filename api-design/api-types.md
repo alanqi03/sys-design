@@ -63,42 +63,9 @@ message GetOrderRequest { string order_id = 1; }
 
 ### What "generated code" means
 
-You run the `protoc` compiler on that file, once per language you need. It
-writes the **plumbing**, never the **business logic**:
-
-| Generated for you | You still write |
-| --- | --- |
-| Classes for each message (`GetOrderRequest`, `OrderPage`) | What `GetOrderPage` actually does: query the database, apply rules |
-| Code to turn messages into bytes and back | Your database and other service calls |
-| A **client stub**: a `GetOrderPage()` method that sends the request over the network | Code that calls the stub and handles errors and timeouts |
-| A **server base class** with an empty `GetOrderPage()` to fill in | Starting the server and wiring it up |
-
-For example, the Orders team writes its server in Go and fills in the generated
-method:
-
-```go
-// OrderServiceServer was generated from the .proto file.
-func (s *server) GetOrderPage(ctx context.Context, req *pb.GetOrderRequest) (*pb.OrderPage, error) {
-    order, err := s.db.LoadOrder(ctx, req.OrderId)   // your business logic
-    if err != nil {
-        return nil, err
-    }
-    return &pb.OrderPage{Status: order.Status}, nil
-}
-```
-
-Meanwhile the checkout team, written in Python, generates a client from the same
-`.proto` file and calls it like a local function:
-
-```python
-page = order_client.GetOrderPage(GetOrderRequest(order_id="abc123"), timeout=2)
-```
-
-Neither team writes HTTP, JSON, or serialization code, and both work from the
-same contract. A wrong field name or type fails at compile time in typed
-languages like Go and Java, and immediately at the call site in Python, instead
-of becoming a confusing error on the server. It's still a network call, though,
-so it can time out.
+The `.proto` file defines the methods and the data they take and return. gRPC
+tools generate the code that sends and receives messages. You write the
+business logic, such as loading an order from the database.
 
 **Pros**
 
